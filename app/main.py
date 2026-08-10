@@ -16,6 +16,7 @@ import logging
 from app.core.config import get_settings
 from app.core.database import test_database_connections, engine_ops
 from app.api.v1 import reports, admin, users, auth, voice, officer, lawyer, chatbot, notifications
+from app.api.v1.chatbot import warmup_rag_pipeline
 
 # Import models to register with SQLAlchemy (but don't use them directly)
 from app.models import user, report, attachment, report_message
@@ -210,7 +211,11 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.critical(f"✗ Database connection or migration failed: {e}", exc_info=True)
         raise SystemExit("Database connection failed")
-    
+
+    logger.info("Warming up RAG pipeline (embeddings + FAISS index)...")
+    await warmup_rag_pipeline()
+    logger.info("✓ RAG pipeline ready")
+
     yield
     
     logger.info("Shutting down application...")

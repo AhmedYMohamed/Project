@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-08-10T10:35:25.852Z",
+  "projectRoot": "D:\\Project",
+  "structure": {
+    "hasPackageJson": false,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1786358125852
+}

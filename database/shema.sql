@@ -5,6 +5,14 @@
 -- Analytics tables in hot (recent) and cold (historical)
 -- =============================================
 
+CREATE VIEW [dbo].[vw_AllReports] AS
+SELECT [reportId], [title], [status], [categoryId], [aiConfidence], [createdAt], [updatedAt], 'Hot' AS [DataTier]
+FROM [hot].[Fact_Reports]
+UNION ALL
+SELECT [reportId], [title], [status], [categoryId], [aiConfidence], [createdAt], [updatedAt], 'Cold' AS [DataTier]
+FROM [cold].[Fact_Reports];
+
+
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO

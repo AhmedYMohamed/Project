@@ -72,6 +72,17 @@ def get_rag_instance():
     return _rag_pipeline
 
 
+async def warmup_rag_pipeline():
+    """
+    Preload the embedding model and FAISS index once at server startup,
+    off the event loop, so the first citizen query doesn't pay for it.
+    """
+    try:
+        await asyncio.to_thread(get_rag_instance)
+    except Exception as e:
+        logger.error(f"RAG warmup failed, will retry lazily on first chat request: {e}", exc_info=True)
+
+
 class ChatRequest(BaseModel):
     query: str = Field(..., min_length=1, description="The legal question asked by the citizen")
 
@@ -101,17 +112,8 @@ async def legal_chatbot_query(
     logger.info(f"Chatbot query from Citizen {current_user.userId}: '{request.query[:50]}...'")
 
     try:
-        rag_dir = find_rag_dir()
-    except FileNotFoundError as fnf_err:
-        logger.error(str(fnf_err))
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"تعذر العثور على ملفات القانون والـ RAG: {str(fnf_err)}"
-        )
-
-    orig_cwd = os.getcwd()
-    try:
-        os.chdir(rag_dir)
+        # RAG pipeline is warmed up at server startup (see app.main lifespan);
+        # this call just returns the already-loaded singleton.
         pipeline = get_rag_instance()
         answer = await asyncio.to_thread(pipeline.llm_response, request.query)
         return ChatResponse(answer=answer, status="success")
@@ -121,5 +123,3 @@ async def legal_chatbot_query(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"حدث خطأ أثناء معالجة الاستشارة القانونية: {str(e)}"
         )
-    finally:
-        os.chdir(orig_cwd)
