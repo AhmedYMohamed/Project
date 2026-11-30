@@ -40,14 +40,19 @@ async def lifespan(app: FastAPI):
         
         # Ensure all tables exist before running column migrations
         from app.core.database import BaseOps, BaseAnalytics, engine_analytics
+        from sqlalchemy import text
         import app.models  # noqa: F401
         BaseOps.metadata.create_all(bind=engine_ops)
         if engine_analytics is not None:
+            # SQL Server does NOT auto-create schemas — create hot/cold before create_all
+            with engine_analytics.connect() as conn:
+                conn.execute(text("IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'hot') EXEC('CREATE SCHEMA hot')"))
+                conn.execute(text("IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'cold') EXEC('CREATE SCHEMA cold')"))
+                conn.commit()
             BaseAnalytics.metadata.create_all(bind=engine_analytics)
         
         # Auto-apply schema migrations
         with engine_ops.connect() as conn:
-            from sqlalchemy import text
             # Add hashedNationalId to User
             conn.execute(text("""
             IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'hashedNationalId')
