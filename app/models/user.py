@@ -29,7 +29,7 @@ class User(BaseOps):
     fcmToken = Column("fcmToken", String(500), nullable=True)
 
     # Lawyer Module Fields
-    lawyerId = Column("lawyerId", String(450), ForeignKey("dbo.User.userId", ondelete="SET NULL"), nullable=True)
+    lawyerId = Column("lawyerId", String(450), ForeignKey("dbo.User.userId", ondelete="NO ACTION"), nullable=True)
     syndicateId = Column("syndicateId", String(100), nullable=True, unique=True, index=True)
     digitalSignatureUrl = Column("digitalSignatureUrl", Unicode(2048), nullable=True)
     lawyerQrCode = Column("lawyerQrCode", String(256), nullable=True, unique=True, index=True)
