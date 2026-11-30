@@ -1,0 +1,16 @@
+{
+	"name": "moi-adf-3074",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "israelcentral",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "cda0f7ad-8adc-4c7a-b6ad-38b15b9965c7",
+		"tenantId": "4b2ea8c3-6da3-404f-a188-5844cd35e52b"
+	}
+}
