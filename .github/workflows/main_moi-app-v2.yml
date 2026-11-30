@@ -73,7 +73,7 @@ jobs:
         uses: azure/webapps-deploy@v3
         id: deploy-to-webapp
         with:
-          app-name: 'moi-app-v2'
+          app-name: 'moi-api-3074'
           slot-name: 'Production'
           
       # Explicitly tell App Service where the pre-built dependencies live and
@@ -83,13 +83,13 @@ jobs:
         with:
           inlineScript: |
             az webapp config appsettings set \
-              --name moi-app-v2 \
+              --name moi-api-3074 \
               --resource-group rg-moi-reporting-prod \
               --settings \
                 SCM_DO_BUILD_DURING_DEPLOYMENT=false \
                 PYTHONPATH="/home/site/wwwroot/.python_packages/lib/site-packages" \
-                AZURE_KEY_VAULT_NAME="moi-reporting-kv" \
-                AZURE_CLIENT_ID="af1e897b-5776-4fee-8607-3d86ba2f9152" \
+                AZURE_KEY_VAULT_NAME="moi-kv-3074" \
+                AZURE_CLIENT_ID="f7373cde-6c08-4ad2-a69c-c1d535b656d6" \
                 OLLAMA_URL="https://ollama-service.grayocean-bf77a031.uaenorth.azurecontainerapps.io/api/generate" \
                 OLLAMA_MODEL="llama3.1" \
                 OLLAMA_TIMEOUT="30"
@@ -100,5 +100,5 @@ jobs:
         with:
           inlineScript: |
             az webapp restart \
-              --name moi-app-v2 \
+              --name moi-api-3074 \
               --resource-group rg-moi-reporting-prod
