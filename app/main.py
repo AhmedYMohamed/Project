@@ -38,6 +38,13 @@ async def lifespan(app: FastAPI):
         test_database_connections()
         logger.info("✓ All database connections verified")
         
+        # Ensure all tables exist before running column migrations
+        from app.core.database import BaseOps, BaseAnalytics, engine_analytics
+        import app.models  # noqa: F401
+        BaseOps.metadata.create_all(bind=engine_ops)
+        if engine_analytics is not None:
+            BaseAnalytics.metadata.create_all(bind=engine_analytics)
+        
         # Auto-apply schema migrations
         with engine_ops.connect() as conn:
             from sqlalchemy import text
