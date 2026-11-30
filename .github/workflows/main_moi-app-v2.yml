@@ -86,7 +86,7 @@ jobs:
               --name moi-api-3074 \
               --resource-group rg-moi-reporting-prod \
               --settings \
-                SCM_DO_BUILD_DURING_DEPLOYMENT=false \
+                SCM_DO_BUILD_DURING_DEPLOYMENT=true \
                 PYTHONPATH="/home/site/wwwroot/.python_packages/lib/site-packages" \
                 AZURE_KEY_VAULT_NAME="moi-kv-3074" \
                 AZURE_CLIENT_ID="f7373cde-6c08-4ad2-a69c-c1d535b656d6" \
