@@ -14,7 +14,7 @@ class Report(BaseOps):
     userId = Column(
         "userId",
         String(450), 
-        ForeignKey("dbo.User.userId", ondelete="SET NULL"),
+        ForeignKey("dbo.User.userId", ondelete="NO ACTION"),
         nullable=True
     )
     
@@ -42,7 +42,7 @@ class Report(BaseOps):
     lawyerId = Column(
         "lawyerId",
         String(450),
-        ForeignKey("dbo.User.userId", ondelete="SET NULL"),
+        ForeignKey("dbo.User.userId", ondelete="NO ACTION"),
         nullable=True
     )
     lawyerSignature = Column("lawyerSignature", UnicodeText, nullable=True)

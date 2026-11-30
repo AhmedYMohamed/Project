@@ -18,7 +18,7 @@ class ReportMessage(BaseOps):
     senderId = Column(
         "senderId",
         String(450),
-        ForeignKey("dbo.User.userId", ondelete="CASCADE"),
+        ForeignKey("dbo.User.userId", ondelete="NO ACTION"),
         nullable=False
     )
     senderRole = Column("senderRole", String(50), nullable=False)
