@@ -62,6 +62,19 @@ async def lifespan(app: FastAPI):
             IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'IX_User_HashedNationalId')
             BEGIN CREATE UNIQUE NONCLUSTERED INDEX [IX_User_HashedNationalId] ON dbo.[User] ([hashedNationalId]) WHERE [hashedNationalId] IS NOT NULL; END
             """))
+            # Drop legacy unfiltered unique indexes on nullable User columns (SQL Server only allows 1 NULL in unfiltered unique indexes)
+            conn.execute(text("""
+            IF EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'ix_dbo_User_hashedNationalId')
+            BEGIN DROP INDEX [ix_dbo_User_hashedNationalId] ON dbo.[User]; END
+            IF EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'ix_dbo_User_syndicateId')
+            BEGIN DROP INDEX [ix_dbo_User_syndicateId] ON dbo.[User]; END
+            IF EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'ix_dbo_User_lawyerQrCode')
+            BEGIN DROP INDEX [ix_dbo_User_lawyerQrCode] ON dbo.[User]; END
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'IX_User_SyndicateId')
+            BEGIN CREATE UNIQUE NONCLUSTERED INDEX [IX_User_SyndicateId] ON dbo.[User] ([syndicateId]) WHERE [syndicateId] IS NOT NULL; END
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.[User]') AND name = N'IX_User_LawyerQrCode')
+            BEGIN CREATE UNIQUE NONCLUSTERED INDEX [IX_User_LawyerQrCode] ON dbo.[User] ([lawyerQrCode]) WHERE [lawyerQrCode] IS NOT NULL; END
+            """))
             # Add missing Report columns
             conn.execute(text("""
             IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.[Report]') AND name = N'latitude')
